@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Note Agent</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Great Learning- Agent Demo Project</h1>
+        <p class="subtitle">
+            LLM Powered Agent
+        </p>
+
+        <form id="agentForm">
+            <textarea
+                id="prompt"
+                placeholder="e.g. Read the file notes.txt and summarize it..."
+                required
+            ></textarea>
+
+            <button type="submit">Run Agent</button>
+        </form>
+
+        <div id="response" class="response hidden"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("agentForm");
+        const promptInput = document.getElementById("prompt");
+        const responseDiv = document.getElementById("response");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            responseDiv.classList.remove("hidden", "error");
+            responseDiv.textContent = "⏳ Thinking...";
+
+            try {
+                const response = await fetch("/agent", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt: promptInput.value })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    responseDiv.textContent = data.response;
+                } else {
+                    responseDiv.classList.add("error");
+                    responseDiv.textContent =
+                        "Error: " + (data.detail || "Unknown error");
+                }
+            } catch (err) {
+                responseDiv.classList.add("error");
+                responseDiv.textContent = "Error: " + err.message;
+            }
+        });
+    </script>
+</body>
+</html>
