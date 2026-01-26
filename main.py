@@ -2,33 +2,29 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from agent import run_agent
 import uvicorn
+
+from agent import run_agent
 
 app = FastAPI()
 
-# Mount static files
+# Static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Templates
 templates = Jinja2Templates(directory="templates")
 
 
-# Request / Response Models
 class AgentRequest(BaseModel):
-    """Request model for agent invocation."""
     prompt: str
 
 
 class AgentResponse(BaseModel):
-    """Response model for agent invocation."""
     response: str
 
 
-# Routes
 @app.get("/")
 async def home(request: Request):
-    """Serve the main HTML interface."""
     return templates.TemplateResponse(
         "index.html",
         {"request": request},
@@ -37,10 +33,6 @@ async def home(request: Request):
 
 @app.post("/agent", response_model=AgentResponse)
 async def invoke_agent(request: AgentRequest):
-    """
-    Invoke the AI agent with a prompt.
-    The agent can read, write, delete, and log actions on text files.
-    """
     try:
         if not request.prompt.strip():
             raise HTTPException(status_code=400, detail="Prompt cannot be empty")
@@ -55,6 +47,10 @@ async def invoke_agent(request: AgentRequest):
         )
 
 
-# App entry point
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+    )
